@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.34 — 2026-12-01
+
+- Keep the Schedule task buttons visible as the Obsidian window resizes. The form scrolls above the buttons, and the buttons wrap when space is tight.
+
 ## 0.5.33 — 2026-11-24
 
 - Planner, calendars, and the task editor adapt to the space in their Obsidian pane. The planner divider remembers its proportion, and Gantt uses the available height.

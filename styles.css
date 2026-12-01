@@ -1178,11 +1178,15 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 
 /* Task dialogs: restrained hierarchy, generous space and theme-native colors. */
 .tl-task-modal { container: tl-dialog / inline-size; width: min(40rem, 94dvw); max-width: 94dvw; padding: 0; overflow: hidden; border: 1px solid var(--background-modifier-border); border-radius: 10px; background: var(--background-primary); color: var(--text-normal); }
-.tl-task-modal .tl-task-dialog { display: flex; flex-direction: column; max-height: 88dvh; min-height: 0; margin: 0; padding: 0; overflow: hidden; font-size: 14px; line-height: 1.5; }
+/* Size the modal shell so Obsidian's header and content share the same height limit. */
+.tl-task-modal:not(.tl-task-editor) { display: flex; flex-direction: column; box-sizing: border-box; max-height: min(100%, 88dvh, var(--dialog-max-height, 88dvh)); }
+.tl-task-modal > .modal-content,
+.tl-task-modal .tl-task-dialog { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
+.tl-task-modal .tl-task-dialog { font-size: 14px; line-height: 1.5; }
 .tl-task-modal .tl-dialog-header { flex: none; padding: 28px 32px 24px; border-bottom: 1px solid var(--background-modifier-border); }
 .tl-task-modal .tl-dialog-eyebrow { margin-bottom: 7px; color: var(--text-muted); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .tl-task-modal .tl-dialog-header h2 { margin: 0; padding: 0; border: 0; font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.025em; color: var(--text-normal); }
-.tl-task-modal .tl-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 32px; scrollbar-gutter: stable; }
+.tl-task-modal .tl-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 32px; scrollbar-gutter: stable; }
 .tl-task-modal .tl-dialog-section { margin: 0; padding: 24px 0; border: 0; }
 .tl-task-modal .tl-dialog-section + .tl-dialog-section { border-top: 1px solid var(--background-modifier-border); }
 .tl-task-modal .tl-section-title { margin: 0 0 14px; padding: 0; border: 0; font-size: 12px; font-weight: 600; letter-spacing: .075em; text-transform: uppercase; line-height: 1.4; color: var(--text-normal); }
@@ -1215,7 +1219,7 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 .tl-task-modal button.tl-choose-existing { margin-top: 8px; }
 .tl-task-modal .tl-subtask-hint { margin: 4px 0 0; }
 .tl-task-modal .tl-dialog-actions { flex: none; justify-content: flex-end; align-items: center; gap: 10px; margin: 0; padding: 18px 32px; border-top: 1px solid var(--background-modifier-border); background: var(--background-primary); }
-.tl-task-modal .tl-dialog-actions button { min-height: 2.25rem; height: auto; margin: 0; padding: 7px 16px; border-radius: 5px; box-shadow: none; font-size: 13px; font-weight: 500; }
+.tl-task-modal .tl-dialog-actions button { min-height: 2.25rem; height: auto; max-width: 100%; margin: 0; padding: 7px 16px; border-radius: 5px; box-shadow: none; font-size: 13px; font-weight: 500; white-space: normal; }
 .tl-task-modal .tl-dialog-actions button:not(.mod-cta) { background: transparent; border: 1px solid var(--background-modifier-border); color: var(--text-muted); }
 @container tl-dialog (inline-size < 30rem) {
  .tl-task-modal .tl-dialog-header { padding: 22px 22px 20px; }
@@ -1494,13 +1498,11 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 .tl-task-editor-host > .tl-task-editor { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: 0; border: 0; border-radius: 0; }
 .tl-task-editor.tl-task-modal[hidden] { display: none; }
 .tl-task-editor.tl-task-modal { container: tl-dialog / inline-size; }
-.tl-task-editor .tl-task-dialog { flex: 1 1 auto; max-height: none; height: 100%; }
 .tl-task-modal .tl-dialog-header { position: relative; }
 .tl-task-modal button.tl-editor-close { position: absolute; top: 16px; right: 16px; width: 2rem; height: 2rem; min-height: 2rem; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: 22px; line-height: 1; }
 .tl-task-modal button.tl-editor-close:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
-.tl-inline-task-modal > .modal-close-button { display: none; }
-.tl-inline-task-modal .tl-task-editor { width: 100%; max-width: none; border: 0; border-radius: 0; }
-.tl-inline-task-modal .tl-task-editor .tl-task-dialog { height: auto; max-height: 88dvh; }
+.tl-inline-task-modal > :is(.modal-close-button, .modal-header-button) { display: none; }
+.tl-inline-task-modal .tl-task-editor { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 0; max-width: none; border: 0; border-radius: 0; }
 @container tl-dialog (inline-size < 32.5rem) {
  .tl-task-editor .tl-dialog-header { padding: 22px 52px 18px 22px; }
  .tl-task-editor .tl-dialog-body { padding: 0 22px; }
