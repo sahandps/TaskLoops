@@ -83,6 +83,27 @@ export function createPreviewActions(app, store, onChange) {
 			persist();
 			return true;
 		},
+		updateTaskDetails: async (task, details) => {
+			const current = store.tasks.find((item) => item.id === task.id);
+			if (!current) return false;
+			if (details.description !== undefined)
+				current.description = details.description.trim() || undefined;
+			if (details.resolution !== undefined) current.resolution = details.resolution.trim() || undefined;
+			if (details.status !== undefined && current.checkbox) {
+				const wasOpen = !current.checked;
+				current.status = details.status;
+				current.statusType = details.statusType ?? (details.status === " " ? "open" : "done");
+				current.checked = current.statusType !== "open";
+				current.raw = current.raw.replace(/^(\s*- \[)[^\]](\])/, `$1${details.status}$2`);
+				const next =
+					wasOpen && current.statusType === "done"
+						? nextRepeatSchedule(current, todayISO())
+						: undefined;
+				if (next) store.tasks.push(makeTask(current.text, current.path, next));
+			}
+			persist();
+			return true;
+		},
 		reveal: async (task) => actions.openNote(task.path),
 		openNote: async (path) => showNotePreview(path, store.tasks),
 		newTask: (schedule = {}, path) => new TaskModal(app, actions, schedule, path).open(),
@@ -129,7 +150,7 @@ export function createPreviewActions(app, store, onChange) {
 			persist();
 			return true;
 		},
-		editTask: async (task, text, path, schedule, drafts, selected, reason) => {
+		editTask: async (task, text, path, schedule, drafts, selected, reason, details) => {
 			path = existingSubtaskDestination(
 				task.path,
 				actions.settings.standaloneNote,
@@ -181,6 +202,7 @@ export function createPreviewActions(app, store, onChange) {
 				);
 			});
 			persist();
+			if (details) await actions.updateTaskDetails(store.tasks[index], details);
 			return true;
 		},
 	};

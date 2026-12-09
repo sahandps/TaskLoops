@@ -1,11 +1,14 @@
 import { resolveDeferral, deferBlock, deferralPrefix } from "./task-deferral";
 import { locateNoteTask, noteTaskRows } from "./inline-task-data";
 import { todayISO } from "./dates";
-import type { DateFormat, ScannedTask, Schedule } from "./types";
+import type { DateFormat, ScannedTask, Schedule, StatusType } from "./types";
+import { isResolutionLine, writeTaskNotes, type TaskNotes } from "./task-notes";
 import { appendTask, parseSchedule, writeSchedule } from "./schedule";
 import {
+	checkboxChar,
 	checkboxState,
 	indentOf,
+	setCheckboxChar,
 	markCheckboxDone,
 	markTaggedTaskDone,
 	matchingTaskTags,
@@ -93,6 +96,7 @@ export function editedBlock(
 	reason?: string,
 	configuredTags: readonly string[] = [],
 	requiredSubtaskTags: readonly string[] = [],
+	details?: TaskDetails,
 ): string[] {
 	validateWording(text);
 	subtasks.forEach(validateWording);
@@ -131,9 +135,42 @@ export function editedBlock(
 	const cr = raw.endsWith("\r") ? "\r" : "";
 	for (const subtask of subtasks)
 		block.push(ensureTaskTag(container + "    - [ ] " + subtask.trim() + cr, requiredSubtaskTags));
-	return reason !== undefined
-		? deferBlock(block, reason)
-		: resolveDeferral(block, schedule.due, todayISO());
+	const deferred =
+		reason !== undefined ? deferBlock(block, reason) : resolveDeferral(block, schedule.due, todayISO());
+	return details ? applyTaskDetails(deferred, task, details, format) : deferred;
+}
+
+export interface TaskDetails extends TaskNotes {
+	/** New checkbox character, from a configured status. */
+	status?: string;
+	/** What the new status means; decides whether a repeating task continues. */
+	statusType?: StatusType;
+}
+
+/**
+ * Apply a status change and notes to a task block in one pass. Completing a
+ * repeating task adds its next occurrence, exactly like the completion checkbox.
+ */
+export function applyTaskDetails(
+	block: string[],
+	task: Pick<ScannedTask, "checkbox" | "checked">,
+	details: TaskDetails,
+	format: DateFormat,
+): string[] {
+	let next = [...block];
+	if (details.description !== undefined || details.resolution !== undefined) {
+		if (!task.checkbox) throw new Error("Notes are saved under Markdown checkbox tasks.");
+		next = writeTaskNotes(next, details);
+	}
+	if (details.status !== undefined && task.checkbox) {
+		if (checkboxChar(next[0]) === details.status) return next;
+		next[0] = setCheckboxChar(next[0], details.status);
+		if (details.statusType === "done" && !task.checked) {
+			const more = repeatBlock(next, todayISO(), format);
+			if (more) next.push(...more);
+		}
+	}
+	return next;
 }
 
 export function replaceTaskBlock(
@@ -211,7 +248,7 @@ export function repeatBlock(block: string[], today: string, format: DateFormat):
 	);
 	const lines = [writeSchedule(first + cr, next, format)];
 	for (const line of block.slice(1)) {
-		if (line.startsWith(reasons)) continue;
+		if (line.startsWith(reasons) || isResolutionLine(line)) continue;
 		lines.push(
 			line
 				.replace(/\s+\^[\w-]+(\r?)$/, "$1")

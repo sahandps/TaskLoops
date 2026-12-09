@@ -1,3 +1,5 @@
+import { DEFAULT_STATUSES } from "./task-status";
+
 export type TaskSource = "checkboxes" | "tagged" | "both";
 export type CalendarScale = "day" | "week" | "month" | "year" | "timeline" | "gantt";
 export type DateFormat =
@@ -21,6 +23,23 @@ export interface PriorityDefinition {
 	id: string;
 	name: string;
 	color: string;
+}
+
+/** Open statuses stay on the task list; done counts as progress; cancelled is closed without progress. */
+export type StatusType = "open" | "done" | "cancelled";
+
+export interface TaskStatusDefinition {
+	id: string;
+	name: string;
+	/** The single character written inside the Markdown checkbox. */
+	char: string;
+	color: string;
+	type: StatusType;
+}
+
+export interface TableColumns {
+	scheduled: boolean;
+	source: boolean;
 }
 
 export interface Schedule {
@@ -62,14 +81,22 @@ export interface ScannedTask extends Schedule {
 	taskTags?: string[];
 	/** Explicit fields in Markdown take precedence over legacy saved dates. */
 	hasSchedule?: boolean;
+	/** Checkbox character for Markdown checkbox tasks. */
+	status?: string;
+	statusType?: StatusType;
+	/** Optional `- Description:` and `- Resolution:` sub-bullets. */
+	description?: string;
+	resolution?: string;
 }
 
 export type PlannerTheme = "inherit" | "light" | "dark";
-export type TaskViewMode = "dashboard" | "planner" | "notes" | "today" | "kanban";
+export type TaskViewMode = "dashboard" | "planner" | "notes" | "today" | "kanban" | "table";
 export type KanbanStatus = "open" | "completed" | "all";
 
 export interface TaskLoopsSettings {
 	priorities: PriorityDefinition[];
+	statuses: TaskStatusDefinition[];
+	tableColumns: TableColumns;
 	projectColors: Record<string, string>;
 	projectNotes: string[];
 	theme: PlannerTheme;
@@ -104,6 +131,8 @@ export interface TaskLoopsSettings {
 }
 
 export const DEFAULT_SETTINGS: TaskLoopsSettings = {
+	statuses: DEFAULT_STATUSES.map((status) => ({ ...status })),
+	tableColumns: { scheduled: false, source: false },
 	priorities: [
 		{ id: "low", name: "Low", color: "#397a56" },
 		{ id: "medium", name: "Medium", color: "#a56b16" },

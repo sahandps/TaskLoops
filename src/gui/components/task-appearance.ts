@@ -1,4 +1,5 @@
 import type { ScannedTask, TaskLoopsSettings } from "../../core/types";
+import { taskStatusOf } from "../../core/task-status";
 
 export function priorityBadge(parent: HTMLElement, task: ScannedTask, settings: TaskLoopsSettings): void {
 	if (!task.priority) return;
@@ -24,4 +25,22 @@ export function projectTextColor(color?: string): string | undefined {
 		.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
 	const luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 	return luminance > 0.179 ? "#000000" : "#ffffff";
+}
+
+/** A chip for statuses beyond plain open and done, such as In progress or Cancelled. */
+export function statusBadge(parent: HTMLElement, task: ScannedTask, settings: TaskLoopsSettings): void {
+	const status = taskStatusOf(settings.statuses, task);
+	if (!task.checkbox || !status || status.char === " " || status.char === "x") return;
+	const badge = parent.createSpan({ cls: "tl-status-badge", text: status.name });
+	badge.style.setProperty("--status-color", status.color);
+	badge.setAttribute("aria-label", "Status: " + status.name);
+}
+
+/** A compact marker for calendar events, where a full chip would not fit. */
+export function statusDot(parent: HTMLElement, task: ScannedTask, settings: TaskLoopsSettings): void {
+	const status = taskStatusOf(settings.statuses, task);
+	if (!task.checkbox || !status || status.char === " " || status.char === "x") return;
+	const dot = parent.createSpan({ cls: "tl-status-dot", attr: { title: status.name } });
+	dot.style.setProperty("--status-color", status.color);
+	dot.setAttribute("aria-label", "Status: " + status.name);
 }

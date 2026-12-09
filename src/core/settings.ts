@@ -1,6 +1,7 @@
 import { slotHeight } from "./calendar-zoom";
 import { DEFAULT_SETTINGS, type TaskLoopsSettings, type TaskViewMode } from "./types";
 import { DATE_FORMATS } from "./schedule";
+import { normalizeStatuses } from "./task-status";
 
 /** Obsidian tags support Unicode, hyphens, underscores and slash-separated paths. */
 export function normalizeTaskTags(values: readonly unknown[]): string[] {
@@ -54,6 +55,12 @@ export function normalizeSettings(
 			return true;
 		})
 		.map((item) => ({ id: item.id, name: item.name.trim(), color: item.color }));
+	settings.statuses = normalizeStatuses(saved?.statuses);
+	const columns = saved?.tableColumns;
+	settings.tableColumns = {
+		scheduled: typeof columns?.scheduled === "boolean" ? columns.scheduled : false,
+		source: typeof columns?.source === "boolean" ? columns.source : false,
+	};
 	settings.projectColors = Object.fromEntries(
 		Object.entries(
 			saved?.projectColors && typeof saved.projectColors === "object" ? saved.projectColors : {},
@@ -73,7 +80,7 @@ export function normalizeSettings(
 	if (!DATE_FORMATS.includes(settings.dateFormat)) settings.dateFormat = DEFAULT_SETTINGS.dateFormat;
 	if (!["day", "week", "month", "year", "timeline", "gantt"].includes(settings.lastScale))
 		settings.lastScale = "week";
-	if (!["dashboard", "planner", "notes", "today", "kanban"].includes(settings.defaultView))
+	if (!["dashboard", "planner", "notes", "today", "kanban", "table"].includes(settings.defaultView))
 		settings.defaultView = "planner";
 	if (!["open", "completed", "all"].includes(settings.kanbanStatus)) settings.kanbanStatus = "open";
 	if (![3, 5, 10].includes(settings.notePreviewLimit)) settings.notePreviewLimit = 5;

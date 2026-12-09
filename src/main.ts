@@ -1,4 +1,5 @@
 import type { DailyNoteActions } from "./application/task-actions";
+import type { TaskDetails } from "./core/task-edits";
 import { DailyNotes } from "./infrastructure/obsidian/daily-notes";
 import { DailyCalendarView, VIEW_TYPE_DAILY_CALENDAR } from "./gui/views/daily-calendar-view";
 import { TaskService } from "./application/task-service";
@@ -178,8 +179,8 @@ export default class TaskLoopsPlugin extends Plugin {
 		const version = ++this.scanVersion;
 		const fullScan = ++this.fullScanVersion;
 		try {
-			const { taskTags, taskSource, scanFolder } = this.settings;
-			const tasks = await scanVault(this.app, taskTags, taskSource, scanFolder);
+			const { taskTags, taskSource, scanFolder, statuses } = this.settings;
+			const tasks = await scanVault(this.app, taskTags, taskSource, scanFolder, statuses);
 			if (fullScan !== this.fullScanVersion) return;
 			// Keep per-file refreshes that finished after this scan started.
 			for (const [path, revision] of this.fileVersions) {
@@ -207,8 +208,8 @@ export default class TaskLoopsPlugin extends Plugin {
 		const fullScan = this.fullScanVersion;
 		this.fileVersions.set(file.path, version);
 		try {
-			const { taskTags, taskSource } = this.settings;
-			const tasks = await scanFile(this.app, file, taskTags, taskSource);
+			const { taskTags, taskSource, statuses } = this.settings;
+			const tasks = await scanFile(this.app, file, taskTags, taskSource, statuses);
 			if (this.fileVersions.get(file.path) !== version || fullScan !== this.fullScanVersion) return;
 			this.tasks.set(file.path, tasks);
 			this.refreshViews();
@@ -276,8 +277,13 @@ export default class TaskLoopsPlugin extends Plugin {
 		subtasks: string[] = [],
 		existing: ScannedTask[] = [],
 		reason?: string,
+		details?: TaskDetails,
 	): Promise<boolean> {
-		return this.taskService.editTask(task, text, path, schedule, subtasks, existing, reason);
+		return this.taskService.editTask(task, text, path, schedule, subtasks, existing, reason, details);
+	}
+
+	updateTaskDetails(task: ScannedTask, details: TaskDetails): Promise<boolean> {
+		return this.taskService.updateTaskDetails(task, details);
 	}
 
 	private async reloadWrittenFile(path: string): Promise<void> {

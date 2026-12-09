@@ -108,6 +108,7 @@ export class PlannerSettingsModal extends Modal {
 				["planner", "Planner"],
 				["kanban", "Kanban"],
 				["notes", "Notes"],
+				["table", "Table"],
 			],
 			(v) => {
 				draft.defaultView = v as typeof draft.defaultView;
@@ -266,6 +267,88 @@ export class PlannerSettingsModal extends Modal {
 			});
 			drawPriorities();
 		};
+		tasks.createEl("h3", { text: "Statuses" });
+		tasks.createEl("p", {
+			text: "Each status is the character inside a Markdown checkbox, such as [/] for In progress. Open statuses stay on your task lists, Done counts as progress, and Cancelled closes a task without counting as progress. Open and Done always exist.",
+			cls: "tl-field-hint",
+		});
+		const statusList = tasks.createDiv("tl-status-list");
+		const drawStatuses = () => {
+			statusList.empty();
+			for (const status of draft.statuses) {
+				const locked = status.char === " " || status.char === "x";
+				const row = statusList.createDiv("tl-status-setting");
+				const color = row.createEl("input", {
+					type: "color",
+					attr: { "aria-label": `Color for ${status.name}` },
+				});
+				color.value = status.color;
+				color.oninput = () => {
+					status.color = color.value;
+				};
+				const name = row.createEl("input", {
+					type: "text",
+					attr: { "aria-label": `Status name: ${status.name}`, maxlength: "40" },
+				});
+				name.value = status.name;
+				name.oninput = () => {
+					status.name = name.value;
+				};
+				const char = row.createEl("input", {
+					type: "text",
+					cls: "tl-status-char",
+					attr: {
+						"aria-label": `Checkbox character for ${status.name}`,
+						maxlength: "1",
+						title: "The character between the brackets",
+					},
+				});
+				char.value = status.char === " " ? "" : status.char;
+				char.placeholder = status.char === " " ? "␣" : "";
+				char.disabled = locked;
+				char.oninput = () => {
+					status.char = char.value || status.char;
+				};
+				const type = row.createEl("select", { attr: { "aria-label": `Meaning of ${status.name}` } });
+				for (const [value, text] of [
+					["open", "Open"],
+					["done", "Done (progress)"],
+					["cancelled", "Cancelled"],
+				])
+					type.createEl("option", { value, text });
+				type.value = status.type;
+				type.disabled = locked;
+				type.onchange = () => {
+					status.type = type.value as typeof status.type;
+				};
+				const remove = row.createEl("button", {
+					text: "Remove",
+					attr: { "aria-label": `Remove status ${status.name}` },
+				});
+				remove.disabled = locked;
+				remove.onclick = () => {
+					draft.statuses = draft.statuses.filter((item) => item.id !== status.id);
+					drawStatuses();
+				};
+			}
+		};
+		drawStatuses();
+		tasks.createEl("button", { text: "+ Add status" }).onclick = () => {
+			const used = new Set(draft.statuses.map((item) => item.char));
+			const char = [..."!?*>~<+=&%#@"].find((c) => !used.has(c));
+			if (!char) {
+				new Notice("All suggested checkbox characters are in use. Remove a status first.");
+				return;
+			}
+			draft.statuses.push({
+				id: `status-${crypto.randomUUID()}`,
+				name: "New status",
+				char,
+				color: "#a56b16",
+				type: "open",
+			});
+			drawStatuses();
+		};
 		const paths = [
 			...new Set([
 				...this.actions.allTasks().map((task) => task.path),
@@ -308,11 +391,23 @@ export class PlannerSettingsModal extends Modal {
 				new Notice("Give each priority a unique, non-empty name.");
 				return;
 			}
+			const statusChars = draft.statuses.map((item) => item.char);
+			const statusNames = draft.statuses.map((item) => item.name.trim().toLowerCase());
+			if (
+				statusNames.some((name) => !name) ||
+				new Set(statusNames).size !== statusNames.length ||
+				new Set(statusChars).size !== statusChars.length
+			) {
+				new Notice("Give each status a unique name and a unique checkbox character.");
+				return;
+			}
 			const previous = this.actions.settings;
+			const statusesChanged = JSON.stringify(previous.statuses) !== JSON.stringify(draft.statuses);
 			this.actions.settings = normalizeSettings(draft);
 			save.disabled = true;
 			try {
 				await this.actions.saveSettings();
+				if (statusesChanged) await this.actions.rescan();
 				this.refresh();
 				this.close();
 			} catch {

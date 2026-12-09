@@ -1268,6 +1268,8 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 .tl-view .tl-library-planner .tl-calendar-event-content .ec-event-title {
  flex: 1; min-width: 0; position: static; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
  font: inherit; margin: 0; padding: 0;
+ /* The title is an h4: themes and snippets style headings, which must not recolor event text. */
+ color: inherit; letter-spacing: inherit; text-transform: none; text-decoration: inherit; opacity: 1; background: none; border: 0;
 }
 @container tl-event-label (inline-size < 4.5rem) {
  .tl-view .tl-library-planner .is-timed .tl-event-label {
@@ -1422,6 +1424,11 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 
 /* Task priorities, project accents and grouped settings. */
 .tl-priority-badge { display: inline-flex; align-items: center; flex-shrink: 0; gap: 4px; padding: 2px 6px; border-radius: 4px; font-size: 10px; line-height: 1.4; font-weight: 600; color: var(--priority-color); background: color-mix(in srgb, var(--priority-color) 12%, var(--background-primary)); }
+.tl-status-badge { display: inline-flex; align-items: center; flex-shrink: 0; padding: 2px 6px; border-radius: 4px; font-size: 10px; line-height: 1.4; font-weight: 600; color: var(--status-color); background: color-mix(in srgb, var(--status-color) 14%, var(--background-primary)); border: 1px solid color-mix(in srgb, var(--status-color) 40%, transparent); }
+.tl-status-dot { flex: none; align-self: center; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--status-color); box-shadow: 0 0 0 1px var(--background-primary); }
+.tl-status-setting { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block-end: .5rem; }
+.tl-status-setting input[type="text"]:not(.tl-status-char) { flex: 1 1 8rem; min-width: 0; }
+.tl-status-setting .tl-status-char { inline-size: 2.25rem; text-align: center; font-family: var(--font-monospace); }
 .tl-priority-badge::before { content: ""; width: 0.3125rem; height: 0.3125rem; border-radius: 50%; background: var(--priority-color); }
 .tl-view .tl-project-colored { border-inline-start: 3px solid var(--project-color); }
 .tl-priority-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; }
@@ -1666,16 +1673,52 @@ button.tl-inline-schedule svg { width: 0.9375rem; height: 0.9375rem; }
 .tl-view .tl-card-schedule :is(.tl-overdue-label, .tl-defer-task) { margin: 0; }
 .tl-view .tl-task-schedule-details { margin-block-start: .25rem; color: var(--text-muted); font-size: var(--font-ui-smaller, .75rem); overflow-wrap: anywhere; }
 .tl-task-editor .tl-editor-schedule { margin-block-end: .75rem; }
-.tl-task-editor textarea.tl-task-wording {
+.tl-task-editor textarea.tl-task-wording, .tl-task-editor .tl-note-field textarea {
  display: block; min-inline-size: 0; max-inline-size: 100%; resize: vertical;
  box-sizing: border-box; margin: 0; padding: .55rem .65rem;
  border: 1px solid var(--background-modifier-border); border-radius: .35rem;
  background: var(--background-secondary); color: var(--text-normal); font: inherit; line-height: 1.5;
  overflow-wrap: anywhere;
 }
-.tl-task-editor textarea.tl-task-wording:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.tl-task-editor textarea.tl-task-wording:focus-visible, .tl-task-editor .tl-note-field textarea:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
 .tl-task-editor .tl-dialog-actions { justify-content: space-between; }
 .tl-task-editor :is(.tl-editor-secondary-actions, .tl-editor-primary-actions) {
  display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; min-width: 0;
 }
 .tl-task-editor .tl-editor-primary-actions { margin-inline-start: auto; }
+
+/* Table view */
+.tl-view .tl-table-pane { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .5rem; padding: .75rem; box-sizing: border-box; }
+.tl-view .tl-table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.tl-view .tl-table-toolbar label { display: inline-flex; align-items: center; gap: .375rem; font-size: .8125rem; color: var(--text-muted); }
+.tl-view .tl-table-search { flex: 1 1 14rem; min-width: 0; max-width: 24rem; }
+.tl-view .tl-table-columns { display: inline-flex; flex-wrap: wrap; gap: .75rem; }
+.tl-view .tl-table-summary { font-size: .75rem; color: var(--text-muted); }
+.tl-view .tl-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid var(--background-modifier-border); border-radius: 6px; }
+.tl-view .tl-task-table { inline-size: 100%; min-inline-size: 44rem; border-collapse: collapse; table-layout: fixed; font-size: .875rem; color: var(--text-normal); }
+.tl-view .tl-task-table th, .tl-view .tl-task-table td { padding: .375rem .5rem; border-block-end: 1px solid var(--background-modifier-border); border-inline-end: 1px solid var(--background-modifier-border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.tl-view .tl-task-table th:last-child, .tl-view .tl-task-table td:last-child { border-inline-end: 0; }
+.tl-view .tl-task-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--background-secondary); font-weight: 600; white-space: nowrap; }
+.tl-view .tl-task-table.has-scheduled { min-inline-size: 56rem; }
+.tl-view .tl-task-table.has-scheduled.has-source { min-inline-size: 66rem; }
+.tl-view .tl-task-table th:nth-child(1) { inline-size: 22%; }
+.tl-view .tl-task-table th:nth-child(2) { inline-size: 26%; }
+.tl-view .tl-task-table.has-scheduled th:nth-child(5) { inline-size: 10rem; }
+.tl-view .tl-task-table.has-source th:last-child { inline-size: 10rem; }
+.tl-view .tl-task-table th:nth-child(3) { inline-size: 9.5rem; }
+.tl-view .tl-table-sort { all: unset; cursor: pointer; font-weight: 600; }
+.tl-view .tl-table-sort:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.tl-view .tl-task-table tr.is-done .tl-table-task { text-decoration: line-through; color: var(--text-muted); }
+.tl-view .tl-table-task-cell { display: table-cell; }
+.tl-view .tl-table-task-cell.is-subtask { padding-inline-start: 1.25rem; }
+.tl-view .tl-table-task { all: unset; display: block; cursor: pointer; color: var(--text-accent); text-align: start; }
+.tl-view .tl-table-task:hover { text-decoration: underline; }
+.tl-view .tl-table-task:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.tl-view .tl-table-edit { margin-block-start: .125rem; font-size: .75rem; }
+.tl-view .tl-table-note { inline-size: 100%; box-sizing: border-box; min-block-size: 1.75rem; resize: none; field-sizing: content; background: transparent; border: 1px solid transparent; color: var(--text-normal); font: inherit; padding: .125rem .25rem; }
+.tl-view .tl-table-note:hover:not(:disabled), .tl-view .tl-table-note:focus { background: var(--background-primary); border-color: var(--background-modifier-border); }
+.tl-view .tl-table-status { inline-size: 100%; border-inline-start: 3px solid var(--status-color, var(--background-modifier-border)); }
+.tl-view .tl-table-scheduled { white-space: nowrap; color: var(--text-muted); }
+.tl-view .tl-note-field { display: grid; gap: .25rem; margin-block-start: .5rem; font-size: .8125rem; }
+.tl-task-editor .tl-note-field textarea { inline-size: 100%; margin-block-start: 0; }
+@media (max-width: 40rem) { .tl-view .tl-table-pane { padding: .5rem; } }

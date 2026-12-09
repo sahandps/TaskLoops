@@ -1,4 +1,4 @@
-import { priorityBadge, projectAccent } from "./task-appearance";
+import { priorityBadge, projectAccent, statusBadge } from "./task-appearance";
 import { isDeferred } from "../../core/task-deferral";
 import { shiftISO } from "../../core/dates";
 import { overdueDays } from "../../core/task-review";
@@ -43,6 +43,7 @@ export function renderTaskCard(
 	card.onclick = (event) => {
 		if (event.target instanceof Element && !event.target.closest("button, input, select, a")) open();
 	};
+	statusBadge(row, task, actions.settings);
 	priorityBadge(row, task, actions.settings);
 	const summary = scheduleSummary(task, actions.settings, deferred);
 	const scheduleRow = content.createDiv("tl-card-schedule");

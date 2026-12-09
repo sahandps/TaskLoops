@@ -14,6 +14,8 @@ import { scheduleFields } from "./schedule-fields";
 import { scheduleSummary } from "../components/task-schedule-summary";
 import { isDeferred } from "../../core/task-deferral";
 import { projectDestination } from "./project-destination";
+import { statusForChar, statusList, taskStatusOf } from "../../core/task-status";
+import type { TaskDetails } from "../../core/task-edits";
 
 let titleSequence = 0;
 
@@ -41,6 +43,7 @@ export function renderTaskEditor(
 	});
 	dismiss.onclick = () => close();
 	let path = task.path;
+	let statusField: HTMLSelectElement | undefined;
 	const details = taskSection(body, "Task");
 	const text = details.createEl("textarea", {
 		cls: "tl-task-input tl-task-wording",
@@ -71,6 +74,7 @@ export function renderTaskEditor(
 		(item) => plugin.complete(item),
 		() => {
 			statusText.textContent = "Completed";
+			if (statusField) statusField.value = "x";
 		},
 	);
 	statusLabel.prepend(check);
@@ -84,6 +88,56 @@ export function renderTaskEditor(
 		cls: "tl-field-hint",
 		text: "Completion and deletion save immediately. Other edits save below.",
 	});
+	const progress = taskSection(body, "Status and notes");
+	const currentStatus = taskStatusOf(plugin.settings.statuses, task);
+	if (task.checkbox) {
+		const row = progress.createEl("label", { cls: "tl-settings-row" });
+		row.createSpan({ text: "Status" });
+		statusField = row.createEl("select", { attr: { "aria-label": "Status" } });
+		for (const item of statusList(plugin.settings))
+			statusField.createEl("option", { value: item.char, text: item.name });
+		if (task.status !== undefined && !statusForChar(plugin.settings.statuses, task.status))
+			statusField.createEl("option", { value: task.status, text: `Custom [${task.status}]` });
+		statusField.value = task.status ?? currentStatus?.char ?? " ";
+	}
+	const noteField = (label: string, value: string | undefined, hint: string) => {
+		const field = progress.createEl("label", { cls: "tl-note-field" });
+		field.createSpan({ text: label });
+		const input = field.createEl("textarea", {
+			cls: "tl-task-input",
+			attr: {
+				"aria-label": label,
+				rows: "2",
+				placeholder: hint,
+				...(task.checkbox ? {} : { disabled: "" }),
+			},
+		});
+		input.value = value ?? "";
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+		});
+		return input;
+	};
+	const descriptionField = noteField("Description", task.description, "What is this about?");
+	const resolutionField = noteField("Resolution / notes", task.resolution, "How did it end? Optional.");
+	if (!task.checkbox)
+		progress.createEl("small", {
+			cls: "tl-field-hint",
+			text: "Status and notes are saved under Markdown checkbox tasks.",
+		});
+	const readDetails = (): TaskDetails | undefined => {
+		if (!task.checkbox) return undefined;
+		const result: TaskDetails = {};
+		if (statusField && statusField.value !== (task.status ?? " ")) {
+			result.status = statusField.value;
+			result.statusType = statusForChar(plugin.settings.statuses, statusField.value)?.type;
+		}
+		if (descriptionField.value.trim() !== (task.description ?? ""))
+			result.description = descriptionField.value;
+		if (resolutionField.value.trim() !== (task.resolution ?? ""))
+			result.resolution = resolutionField.value;
+		return Object.keys(result).length ? result : undefined;
+	};
 	const scheduleSection = taskSection(body, "Schedule");
 	const currentSchedule = scheduleSection.createSpan({
 		cls: "tl-schedule-summary tl-editor-schedule",
@@ -162,6 +216,7 @@ export function renderTaskEditor(
 					subtasks.drafts,
 					subtasks.selected,
 					reason,
+					readDetails(),
 				);
 			},
 			onSaved: () => close(),
@@ -206,7 +261,16 @@ export function renderTaskEditor(
 		subtasks.flushDraft();
 		setBusy(true);
 		void plugin
-			.editTask(task, text.value, path, schedule, subtasks.drafts, subtasks.selected)
+			.editTask(
+				task,
+				text.value,
+				path,
+				schedule,
+				subtasks.drafts,
+				subtasks.selected,
+				undefined,
+				readDetails(),
+			)
 			.then((ok) => {
 				if (ok) close();
 				else setBusy(false);

@@ -1,6 +1,7 @@
 import { validDate } from "./schedule";
 import { shiftISO } from "./dates";
 import { isAllDayTask, taskInterval } from "./planner-schedule";
+import { countsAsProgress } from "./task-status";
 import { overdueDays } from "./task-review";
 import type { ScannedTask } from "./types";
 
@@ -41,7 +42,7 @@ export function todayAgenda(tasks: readonly ScannedTask[], day: string) {
 	const period = (entry: AgendaEntry) => (entry.continuing ? 0 : entry.start.getHours());
 	const included = new Set(entries.map((entry) => entry.task));
 	const total = entries.length;
-	const completed = entries.filter((entry) => entry.task.checked).length;
+	const completed = entries.filter((entry) => countsAsProgress(entry.task)).length;
 	return {
 		entries,
 		allDay: active.filter((entry) => entry.allDay),

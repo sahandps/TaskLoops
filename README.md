@@ -69,6 +69,36 @@ and deadline span. Moving to **Unscheduled** clears the schedule and any
 repeat rule. In Priority, moving a card changes only its priority; **No
 priority** clears it.
 
+## Statuses, descriptions and the Table view
+
+A task's status is the character inside its Markdown checkbox:
+
+```markdown
+- [ ] Book dentist            open
+- [/] Fix the kitchen tap     in progress
+- [x] Renew car insurance     done
+- [-] Book dentist            cancelled
+```
+
+Define your own under **Settings → Tasks → Statuses**. Each status has a name, a
+checkbox character, a color, and a meaning: **Open** stays on your task lists,
+**Done** counts as progress, and **Cancelled** closes a task without counting
+as progress. A project with one done and one cancelled task shows 50%.
+
+Add a description and a resolution as sub-bullets under a checkbox task:
+
+```markdown
+- [x] Renew car insurance
+    - Description: Current policy ends 20 Dec
+    - Resolution: Switched provider, saved 40
+```
+
+Choose **Table** in the view switcher for one row per task: the task (click to
+open its source line), Description, Status and Resolution / notes. Edit the
+status and text in the row. Turn on **Scheduled** and **Source note** for extra
+columns, and search, filter by status or sort from the header. The task dialog
+has the same Status, Description and Resolution fields.
+
 ## Daily notes
 
 In **Settings → TaskLoops → Tasks → Standalone task storage**, choose

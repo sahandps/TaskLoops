@@ -120,6 +120,20 @@ export function checkboxState(line: string): boolean | null {
 	return match[1] !== " ";
 }
 
+/** The raw character inside a task checkbox, or null when the line is not a checkbox task. */
+export function checkboxChar(line: string): string | null {
+	const match = line.match(/^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)\[(.)\]/);
+	return match ? match[1] : null;
+}
+
+/** Return a line with only its checkbox state character replaced. */
+export function setCheckboxChar(line: string, char: string): string {
+	return line.replace(
+		/^(\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+))\[(.)\]/,
+		(_whole, prefix: string) => `${prefix}[${char}]`,
+	);
+}
+
 /** Return a line with only its checkbox state character changed to `x`. */
 export function markCheckboxDone(line: string): string {
 	return line.replace(

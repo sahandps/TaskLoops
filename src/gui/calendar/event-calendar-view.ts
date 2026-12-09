@@ -1,5 +1,5 @@
 import { taskColorResolver } from "../../core/task-colors";
-import { priorityBadge, projectTextColor } from "../components/task-appearance";
+import { priorityBadge, projectTextColor, statusDot } from "../components/task-appearance";
 import { viewportScrollTime, restoreTimeGridViewport } from "../interactions/calendar-viewport";
 import { attachCalendarZoom } from "../interactions/calendar-zoom";
 import { formatTime } from "../../core/schedule";
@@ -137,6 +137,7 @@ export function renderEventCalendar(
 					text: start,
 					attr: { datetime: info.event.start.toISOString() },
 				});
+			statusDot(label, task, options.settings);
 			label.createEl("h4", { cls: "ec-event-title", text: title });
 			priorityBadge(content, task, options.settings);
 			return { domNodes: [content] };

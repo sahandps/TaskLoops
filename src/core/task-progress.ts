@@ -1,4 +1,5 @@
 import type { ScannedTask } from "./types";
+import { countsAsProgress } from "./task-status";
 
 export interface TaskProgress {
 	total: number;
@@ -16,7 +17,7 @@ export function noteProgress(tasks: readonly ScannedTask[]): Map<string, TaskPro
 			progress.set(task.path, entry);
 		}
 		entry.total++;
-		if (task.checked) entry.completed++;
+		if (countsAsProgress(task)) entry.completed++;
 	}
 	for (const entry of progress.values()) entry.percent = Math.round((entry.completed / entry.total) * 100);
 	return progress;

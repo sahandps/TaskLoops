@@ -13,6 +13,7 @@ import { TaskDeferralModal } from "../modals/task-deferral";
 import { TaskDragController } from "../interactions/task-drag-controller";
 import type { DashboardPage, TaskViewState } from "./view-state";
 import { renderNotesView } from "./notes-view";
+import { renderTableView, type TableViewState } from "./table-view";
 import { renderPlannerSidebar } from "../components/planner-sidebar";
 import { renderTaskCard } from "../components/task-card";
 import { renderViewHeader } from "../components/view-header";
@@ -44,6 +45,7 @@ export class TaskLoopsView extends ItemView {
 		collapsedNotes: new Set(),
 	};
 	private kanbanState: KanbanViewState = { group: "schedule", query: "" };
+	private tableState: TableViewState = { query: "", status: ":open" };
 	private plannerPanel: "calendar" | "tasks" = "calendar";
 	scale: CalendarScale;
 	anchor = todayISO();
@@ -192,6 +194,13 @@ export class TaskLoopsView extends ItemView {
 		const notesScroll = root.querySelector(".tl-notes-pane")?.scrollTop ?? 0;
 		const kanban = root.querySelector<HTMLElement>(".tl-kanban-board");
 		const kanbanScroll = kanban ? captureKanbanScroll(kanban) : undefined;
+		const tableWrap = root.querySelector<HTMLElement>(".tl-table-wrap");
+		const tableWrapScroll = tableWrap
+			? { top: tableWrap.scrollTop, left: tableWrap.scrollLeft }
+			: undefined;
+		const tableSearchFocused =
+			root.ownerDocument.activeElement instanceof HTMLInputElement &&
+			root.ownerDocument.activeElement.classList.contains("tl-table-search");
 		const nextCalendarKey =
 			this.scale +
 			":" +
@@ -271,6 +280,18 @@ export class TaskLoopsView extends ItemView {
 			);
 			if (kanbanScroll) restoreKanbanScroll(board, kanbanScroll);
 			if (kanbanSearchFocused) search.focus({ preventScroll: true });
+			restoreEditor();
+			return;
+		}
+		if (this.state.mode === "table") {
+			const tableScroll = tableWrapScroll;
+			const { search } = renderTableView(root, this.plugin, this.tableState, (task) => this.edit(task));
+			const wrap = root.querySelector<HTMLElement>(".tl-table-wrap");
+			if (wrap && tableScroll) {
+				wrap.scrollTop = tableScroll.top;
+				wrap.scrollLeft = tableScroll.left;
+			}
+			if (tableSearchFocused) search.focus({ preventScroll: true });
 			restoreEditor();
 			return;
 		}

@@ -1,12 +1,14 @@
 import { readDeferral } from "../../core/task-deferral";
 import { App, TFile } from "obsidian";
-import { DateFormat, ScannedTask, Schedule, TaskSource } from "../../core/types";
+import { DateFormat, ScannedTask, Schedule, TaskSource, TaskStatusDefinition } from "../../core/types";
+import { DEFAULT_STATUSES, resolveStatus } from "../../core/task-status";
+import { readTaskNotes } from "../../core/task-notes";
 import { parseSchedule, writeSchedule } from "../../core/schedule";
 import { inScanFolder } from "../../core/note-grid";
 import {
 	tagMatches,
 	cleanTaskText,
-	checkboxState,
+	checkboxChar,
 	taskId,
 	taskIndent,
 	hasHandledMarker,
@@ -28,6 +30,7 @@ export async function scanFile(
 	file: TFile,
 	tags: string | readonly string[] = "#task",
 	source: TaskSource = "checkboxes",
+	statuses: readonly TaskStatusDefinition[] = DEFAULT_STATUSES,
 ): Promise<ScannedTask[]> {
 	const cache = app.metadataCache.getFileCache(file);
 	if (!cache) return [];
@@ -62,7 +65,9 @@ export async function scanFile(
 		const raw = split[line];
 		if (raw === undefined) continue;
 
-		const checkbox = checkboxLines.has(line) ? checkboxState(raw) : null;
+		const char = checkboxLines.has(line) ? checkboxChar(raw) : null;
+		const resolved = char === null ? undefined : resolveStatus(statuses, char);
+		const checkbox = resolved ? resolved.statusType !== "open" : null;
 		const recognizedTags = taggedLines.get(line);
 		const taskTags = recognizedTags
 			? matchingTaskTags(raw, configured).filter((tag) =>
@@ -91,6 +96,7 @@ export async function scanFile(
 			handled,
 			checkbox: checkbox !== null,
 			checked: checkbox ?? handled,
+			...(resolved ?? { statusType: handled ? ("done" as const) : ("open" as const) }),
 			...(taskTags.length ? { taskTags } : {}),
 		});
 	}
@@ -99,6 +105,11 @@ export async function scanFile(
 		const block = taskBlock(content, task, split).lines;
 		const deferral = readDeferral(block);
 		if (deferral) task.deferral = deferral;
+		if (task.checkbox) {
+			const notes = readTaskNotes(block);
+			if (notes.description) task.description = notes.description;
+			if (notes.resolution) task.resolution = notes.resolution;
+		}
 	}
 	assignParents(out, split);
 	return out;
@@ -109,11 +120,12 @@ export async function scanVault(
 	tags: string | readonly string[] = "#task",
 	source: TaskSource = "checkboxes",
 	folder = "",
+	statuses: readonly TaskStatusDefinition[] = DEFAULT_STATUSES,
 ): Promise<Map<string, ScannedTask[]>> {
 	const result = new Map<string, ScannedTask[]>();
 	for (const file of app.vault.getMarkdownFiles()) {
 		if (!inScanFolder(file.path, folder)) continue;
-		const tasks = await scanFile(app, file, tags, source);
+		const tasks = await scanFile(app, file, tags, source, statuses);
 		if (tasks.length) result.set(file.path, tasks);
 	}
 	return result;

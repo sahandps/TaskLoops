@@ -1,4 +1,5 @@
 import { filterTasksByTag } from "../core/note-grid";
+import type { TaskDetails } from "../core/task-edits";
 import type { ScannedTask, Schedule, TaskLoopsSettings } from "../core/types";
 
 /** UI-facing actions, shared by the Obsidian plugin and browser preview. */
@@ -35,7 +36,10 @@ export interface TaskActions {
 		subtasks?: string[],
 		existing?: ScannedTask[],
 		reason?: string,
+		details?: TaskDetails,
 	): Promise<boolean>;
+	/** Set a task's checkbox status and its Description/Resolution notes. */
+	updateTaskDetails(task: ScannedTask, details: TaskDetails): Promise<boolean>;
 }
 
 /** Shared task scope for all views; editors and task writes retain the full vault. */

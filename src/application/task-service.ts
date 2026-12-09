@@ -16,6 +16,8 @@ import {
 	nestTaskBlock,
 	validateWording,
 	ensureTaskTag,
+	applyTaskDetails,
+	type TaskDetails,
 } from "../core/task-edits";
 
 interface TaskServiceHost {
@@ -118,6 +120,26 @@ export class TaskService {
 		return completed;
 	}
 
+	/** Change status and notes in one write; used by the Table view. */
+	async updateTaskDetails(task: ScannedTask, details: TaskDetails): Promise<boolean> {
+		let saved = false;
+		await this.enqueue(async () => {
+			const current = this.current(task);
+			const file = this.app.vault.getAbstractFileByPath(current.path);
+			if (!(file instanceof TFile)) throw new Error("The source note no longer exists.");
+			await this.app.vault.process(file, (content) => {
+				const block = taskBlock(content, current).lines;
+				const next = applyTaskDetails(block, current, details, this.settings.dateFormat);
+				return next.join("\n") === block.join("\n")
+					? content
+					: replaceTaskBlock(content, current, next);
+			});
+			await this.host.reloadWrittenFile(current.path);
+			saved = true;
+		});
+		return saved;
+	}
+
 	async deleteTask(task: ScannedTask): Promise<boolean> {
 		let deleted = false;
 		await this.enqueue(async () => {
@@ -216,9 +238,10 @@ export class TaskService {
 		subtasks: string[] = [],
 		existing: ScannedTask[] = [],
 		reason?: string,
+		details?: TaskDetails,
 	): Promise<boolean> {
 		if (existing.length)
-			return this.editWithExisting(task, text, path, schedule, subtasks, existing, reason);
+			return this.editWithExisting(task, text, path, schedule, subtasks, existing, reason, details);
 		let saved = false;
 		await this.enqueue(async () => {
 			if (reason !== undefined) {
@@ -247,6 +270,7 @@ export class TaskService {
 							reason,
 							this.settings.taskTags,
 							this.requiredTags,
+							details,
 						),
 					),
 				);
@@ -264,6 +288,7 @@ export class TaskService {
 					reason,
 					this.settings.taskTags,
 					this.requiredTags,
+					details,
 				);
 				let destination = this.app.vault.getAbstractFileByPath(path);
 				let before = "";
@@ -341,6 +366,7 @@ export class TaskService {
 		subtasks: string[],
 		existing: ScannedTask[],
 		reason?: string,
+		details?: TaskDetails,
 	): Promise<boolean> {
 		let saved = false;
 		await this.enqueue(async () => {
@@ -401,6 +427,7 @@ export class TaskService {
 				reason,
 				this.settings.taskTags,
 				this.requiredTags,
+				details,
 			);
 			const ranges = [{ path: parent.path, start: parentBlock.start, end: parentBlock.end }];
 			for (const child of children) {

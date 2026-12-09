@@ -78,3 +78,8 @@ export {visibleTasks} from "../src/application/task-actions.ts";
 
 export { taskDisplayTitle } from "../src/core/text.ts";
 export { scheduleSummary } from "../src/gui/components/task-schedule-summary.ts";
+
+export * from "../src/core/task-status.ts";
+export * from "../src/core/task-notes.ts";
+export * from "../src/core/task-table.ts";
+export { noteProgress } from "../src/core/task-progress.ts";

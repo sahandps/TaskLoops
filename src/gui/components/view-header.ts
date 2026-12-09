@@ -18,6 +18,7 @@ export function renderViewHeader(
 		["planner", "Planner"],
 		["kanban", "Kanban"],
 		["notes", "Notes"],
+		["table", "Table"],
 	] as const) {
 		const button = views.createEl("button", {
 			text: label,

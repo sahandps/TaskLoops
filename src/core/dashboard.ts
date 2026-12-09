@@ -1,6 +1,7 @@
 import { noteFolder } from "./note-grid";
 import { todayAgenda } from "./today-agenda";
 import type { ScannedTask } from "./types";
+import { countsAsProgress } from "./task-status";
 
 /** The dashboard is a read model over the same tasks as Planner. */
 export function dashboardData(tasks: readonly ScannedTask[], day: string, projectNotes: readonly string[]) {
@@ -13,8 +14,9 @@ export function dashboardData(tasks: readonly ScannedTask[], day: string, projec
 				(a.split("/").pop() ?? a).localeCompare(b.split("/").pop() ?? b) || a.localeCompare(b),
 		)
 		.map(([path, tasks]) => {
-			const completed = tasks.filter((task) => task.checked).length;
-			return { path, tasks, completed, folder: noteFolder(path), open: tasks.length - completed };
+			const completed = tasks.filter(countsAsProgress).length;
+			const open = tasks.filter((task) => !task.checked).length;
+			return { path, tasks, completed, folder: noteFolder(path), open };
 		});
 	return {
 		agenda,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-09
+
+- Fix unreadable calendar event titles when a theme or CSS snippet styles headings. Event titles now always use the event's text color.
+- Add custom task statuses across the plugin. A status is the character in a Markdown checkbox: `[ ]` Open, `[/]` In progress, `[x]` Done and `[-]` Cancelled by default. Define your own under Settings → Tasks → Statuses. In progress stays on open lists, and Cancelled closes a task without counting as progress.
+- Add `- Description:` and `- Resolution:` sub-bullets under a checkbox task. Edit them in the task dialog, which also gains a Status field.
+- Add a **Table** view beside Kanban and Notes: Task (opens its source line), Description, Status, and Resolution / notes, editable in place, with optional Scheduled and Source note columns, search, status filter and sorting.
+
 ## 0.5.34 — 2026-12-01
 
 - Keep the Schedule task buttons visible as the Obsidian window resizes. The form scrolls above the buttons, and the buttons wrap when space is tight.

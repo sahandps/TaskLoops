@@ -1,6 +1,6 @@
 import { taskDisplayTitle } from "../../core/text";
 import { visibleTasks } from "../../application/task-actions";
-import { priorityBadge, projectAccent } from "../components/task-appearance";
+import { priorityBadge, projectAccent, statusBadge } from "../components/task-appearance";
 import type { TaskActions } from "../../application/task-actions";
 import type { ScannedTask } from "../../core/types";
 import { todayAgenda, type AgendaEntry } from "../../core/today-agenda";
@@ -90,8 +90,12 @@ export function renderTodayView(
 		row.createEl("button", {
 			cls: "tl-today-task-title",
 			text: taskDisplayTitle(task.text),
-			attr: { "aria-label": "Edit " + taskDisplayTitle(task.text), "data-today-focus": "edit:" + task.id },
+			attr: {
+				"aria-label": "Edit " + taskDisplayTitle(task.text),
+				"data-today-focus": "edit:" + task.id,
+			},
 		}).onclick = () => edit(task);
+		statusBadge(row, task, actions.settings);
 		priorityBadge(row, task, actions.settings);
 		const metadata = content.createDiv("tl-today-task-meta");
 		metadata.createEl("button", {

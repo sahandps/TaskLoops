@@ -92,12 +92,14 @@ export class TaskLoopsSettingTab extends PluginSettingTab {
 							.addOption("planner", "Planner")
 							.addOption("kanban", "Kanban · task board")
 							.addOption("notes", "Notes · task grid")
+							.addOption("table", "Table · status and resolution")
 							.setValue(this.plugin.settings.defaultView)
 							.onChange(async (value) => {
 								this.plugin.settings.defaultView =
 									value === "dashboard" ||
 									value === "today" ||
 									value === "notes" ||
+									value === "table" ||
 									value === "kanban"
 										? value
 										: "planner";
@@ -460,8 +462,8 @@ export class TaskLoopsSettingTab extends PluginSettingTab {
 			...(name === "Tasks"
 				? [
 						{
-							name: "Task priorities",
-							desc: "Customize Low, Medium and High, or add your own priority levels and colors.",
+							name: "Task priorities and statuses",
+							desc: "Customize Low, Medium and High, add your own priority levels, or define statuses such as In progress and Cancelled.",
 							render: (setting: Setting) => {
 								setting.addButton((button) =>
 									button
